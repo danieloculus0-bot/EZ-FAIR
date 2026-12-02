@@ -1,0 +1,68 @@
+name: Publish Windows bootstrap
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'distribution/windows/**'
+      - '.github/workflows/publish-windows.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ezfair-windows-bootstrap-release
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.24.x'
+          cache: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14.3'
+      - name: Validate bootstrap sources
+        shell: pwsh
+        run: |
+          python -m py_compile distribution/windows/ezfair_update.py
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $tokens = $null
+          $errors = $null
+          [System.Management.Automation.Language.Parser]::ParseFile((Join-Path $PWD 'distribution/windows/Install-EZ-FAIR.ps1'), [ref]$tokens, [ref]$errors) | Out-Null
+          if ($errors.Count) { throw ($errors | Out-String) }
+      - name: Build and verify embedded payload
+        shell: pwsh
+        working-directory: distribution/windows
+        env:
+          CGO_ENABLED: '0'
+          GOOS: windows
+          GOARCH: amd64
+        run: |
+          go build -trimpath -ldflags '-s -w' -o EZ-FAIR-Setup.exe bootstrap.go
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $actual = & .\EZ-FAIR-Setup.exe --verify-payload
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          foreach ($file in @('Install-EZ-FAIR.ps1','ezfair_update.py')) {
+            $expected = (Get-FileHash -Algorithm SHA256 $file).Hash.ToLowerInvariant() + '  ' + $file
+            if ($actual -notcontains $expected) { throw "Embedded payload mismatch: $file" }
+          }
+          (Get-FileHash -Algorithm SHA256 EZ-FAIR-Setup.exe).Hash.ToLowerInvariant() + '  EZ-FAIR-Setup.exe' | Set-Content -Encoding ascii EZ-FAIR-Setup.exe.sha256
+      - name: Publish stable download
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        working-directory: distribution/windows
+        run: |
+          gh release view windows-bootstrap --repo "${{ github.repository }}" 2>$null
+          if ($LASTEXITCODE -ne 0) {
+            gh release create windows-bootstrap --repo "${{ github.repository }}" --target "${{ github.sha }}" --title "EZ-FAIR Windows Bootstrap" --notes "Unsigned Windows x64 bootstrap for the approved Python baseline. Installs the built-in template and supports incremental updates. Full installation on a clean Windows PC remains unverified." EZ-FAIR-Setup.exe EZ-FAIR-Setup.exe.sha256
+          } else {
+            gh release upload windows-bootstrap --repo "${{ github.repository }}" --clobber EZ-FAIR-Setup.exe EZ-FAIR-Setup.exe.sha256
+          }
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }

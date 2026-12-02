@@ -1,3 +1,11 @@
+# DOWNLOAD FOR WINDOWS
+
+[**DOWNLOAD FOR WINDOWS — EZ-FAIR-Setup.exe (64-bit)**](https://github.com/danieloculus0-bot/EZ-FAIR/releases/download/windows-bootstrap/EZ-FAIR-Setup.exe)
+
+[Release page and SHA-256 checksum](https://github.com/danieloculus0-bot/EZ-FAIR/releases/tag/windows-bootstrap). The first publication requires a successful bootstrap build. Unsigned executable; Windows installation validation pending. The installer uses the approved Python baseline and built-in neutral FAI template. No private drawings or customer templates are distributed.
+
+---
+
 # EZ-FAIR
 
 Local desktop application for building **review-required** First Article Inspection
