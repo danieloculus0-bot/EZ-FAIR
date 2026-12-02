@@ -1,32 +1,10 @@
-# EZ-FAIR beta release checklist
+# EZ-FAIR Python baseline and release procedure
 
-The `main` branch is under active development. A Windows archive installer
-must not fetch a moving `main.zip`. The Windows scripts now target the
-`v0.2.0b1` tag and will remain unavailable until the tag is published.
+The working Python desktop configuration is the canonical baseline as of 2026-12-02. Standalone Windows installer, updater and alternate beta packaging are retired. Existing installations must not be overwritten automatically.
 
-Before tagging:
-
-1. Review branch diff for confidential information per `AGENTS.md`; no
-   employer/customer drawings, names, records or outputs are publishable.
-2. Require green Linux + Windows CI and check the installed Python entrypoint.
-3. Run installer and updater on an actual Windows machine, preferably a clean
-   VM, with a vector PDF and a synthetic scanned PDF. Confirm Tesseract and
-   English trained data, desktop shortcut, launch, output and preservation of
-   `local_inputs` / `local_outputs`.
-4. Validate a frozen, independently labeled, cleared drawing benchmark.
-   Synthetic CI is a tool test and does not establish production accuracy.
-5. Have the owner choose and explicitly approve a distribution license before
-   authorizing distribution. Until then code is publicly readable, not
-   automatically licensed for redistribution.
-6. Publish the immutable release tag only after review. Never move or
-   overwrite a previously published tag.
-7. Download the GitHub source archive for the tag, calculate SHA-256 using
-   `Get-FileHash -Algorithm SHA256 .\EZ-FAIR-v0.2.0b1.zip`, and publish the
-   digest independently. Run the installer/updater with
-   `-ExpectedSha256 <approved-digest>`. Without this optional parameter the
-   installer warns that independent archive checksum verification was skipped.
-
-Even after a tagged beta release, do **not** represent it as an authenticated,
-unattended or customer-approved inspection system. The extraction result is a
-proposal requiring engineering review. Updating version requires updating
-`pyproject.toml`, `package_python_beta.ps1`, and the Windows scripts together.
+- Use Python 3.14.3 and the exact `requirements.txt` versions for baseline reproduction.
+- Launch `polished_gui.py` directly with the virtual-environment Python executable.
+- Validate proposed changes in a separate checkout against cleared drawings and templates before updating the stable baseline.
+- Retain existing regression tests, including tests for rolled-back experimental features. Do not interpret known failing tests as a production-ready release.
+- Never publish private drawings, templates, or generated inspection reports. Obtain owner approval and a distribution license before distribution.
+- Do not move existing tags or automatically deploy changes to an operator's machine.

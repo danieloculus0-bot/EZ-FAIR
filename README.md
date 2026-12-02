@@ -1,48 +1,16 @@
-# EZ FAIR
-
-Local Windows-friendly Python desktop application for creating a ballooned PDF and FAI Excel workbook from a PDF blueprint.
-
-## Features
-
-- Select a PDF blueprint and Excel FAI template from a tkinter GUI.
-- Extract likely dimensional characteristics with PyMuPDF (`fitz`), including linear, angular, diameter, weld, and explicit bilateral tolerances.
-- Fall back to fully offline Tesseract OCR when a scanned or flattened PDF returns zero vector dimensions.
-- Detect common title-block default tolerance formats in the bottom-right corner of the drawing.
-- Save shop-specific two-place, three-place, and angular default tolerances in the Settings tab.
-- Recognize common GD&T symbols and text for position, flatness, parallelism, profile, perpendicularity, angularity, straightness, circularity, cylindricity, concentricity, and runout.
-- Review extracted rows before export and edit nominal, LSL, USL, type, tooling, and comments.
-- Generate outputs without overwriting the source PDF or Excel template:
-  - `[drawing name]_BALLOONED.pdf`
-  - `[drawing name]_FAI.xlsx`
-  - `EZ_FAI_DEBUG_REPORT.txt`
-
-## Install
-
-```bash
-python -m venv .venv
-.venv\Scripts\activate
-pip install -r requirements.txt
-```
-
-OCR also requires the offline Windows Tesseract engine. Install Tesseract and ensure `tesseract.exe` is available on PATH. No drawing data is sent to a cloud service.
-
-## Run
-
-Launch the installed Windows workflow with the new engineering interpretation layer:
-
-```bash
-python polished_gui.py
-```
-
-`install_windows.ps1` uses this launcher. `ez_fair.py` is the older settings/OCR launcher and does not yet use the same engineering parser.
-
-The original MVP launcher remains available as:
 # EZ-FAIR
 
 Local desktop application for building **review-required** First Article Inspection
 (FAI) candidate characteristics, ballooned PDFs and editable FAI workbooks.
 
-**Status: supervised technical beta.** An operator must verify every extracted
+**Status: supervised technical beta.**
+
+## Canonical Python baseline
+
+The owner-confirmed working desktop source (used successfully on 2026-12-02) is the baseline for `main`. The standalone Windows installer, updater and alternate packaging script have been retired. Windows remains supported through the Python application and its virtual environment. Do not replace an existing working installation or virtual environment automatically. The reference runtime is Python 3.14.3 with the exact dependency versions in `requirements.txt`.
+
+Four modules were restored to the exact working Git blob hashes. Newer experimental changes must be validated separately before replacing this baseline. Existing regression tests for rolled-back behavior are retained; they may fail against this baseline.
+ An operator must verify every extracted
 characteristic and tolerance against the original customer drawing before using
 an FAI output. This is **not** unattended, customer-facing or automatically
 certified inspection software. No actual measurements or acceptance decisions
@@ -122,11 +90,11 @@ as a second argument is still supported.
 
 ## Install locally
 
-Requires Python 3.11+; Windows desktop is the primary target. In a fresh
+Use Python 3.14.3 for the known-working configuration; Windows desktop is the primary target. In a fresh
 folder containing this repository:
 
 ```powershell
-py -3 -m venv .venv
+py -3.14 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 .\.venv\Scripts\python.exe polished_gui.py
 ```
@@ -148,8 +116,7 @@ The optional enhanced OCR/settings GUI can be started with
 ` .\.venv\Scripts\python.exe ez_fair.py ` (without the surrounding spaces).
 On Linux/macOS replace the virtual-environment executable path with
 `.venv/bin/python`; a graphical desktop and Tk support are needed to open
-either GUI. All packages in `requirements.txt` are pinned for beta
-reproducibility. To check Python components without opening windows, run
+either GUI. All packages in `requirements.txt` are pinned to the reported working environment. To check Python components without opening windows, run
 `python -m pytest -q` and `python tools/repo_health.py` in the venv.
 
 ### Scanned PDF OCR requires an extra Windows application
@@ -166,24 +133,24 @@ $env:EZFAIR_TESSERACT_CMD = 'C:\Program Files\Tesseract-OCR\tesseract.exe'
 .\.venv\Scripts\python.exe -c "import pytesseract; from ocr_support import configure_tesseract; print(configure_tesseract(pytesseract))"
 ```
 
-No external OCR engine is needed for vector PDFs. The Windows setup scripts
-warn if Tesseract is missing; OCR errors explain which installation is needed.
+No external OCR engine is needed for vector PDFs. OCR errors explain which installation is needed.
 
-### Windows installation and update scripts
+### Existing Python installation
 
-`install_windows.ps1` and `update_windows.ps1` target the versioned
-`v0.2.0b1` archive, **not the moving main branch**. That tag must be
-published after passing CI, and the scripts are intended to be run only from
-an approved release. Optionally use `-ExpectedSha256 <verified-hash>` to
-reject mismatched downloaded archives. See [release procedure](docs/RELEASE_PROCESS.md).
-The update script preserves `local_inputs` and `local_outputs`.
-Windows installer behavior still needs on-machine end-to-end verification.
+For an existing installation with `app/` and `.venv/` under the installation root, retain its current launcher. From that root, run:
+
+```powershell
+Set-Location app
+& ..\.venv\Scripts\python.exe polished_gui.py
+```
+
+Do not run an old installer or updater. Test changes in a separate checkout.
 
 ## Testing, limitations and next steps
 
 Run `python -m pytest -q`. CI additionally checks all tracked Python files,
 headless GUI imports, a package installation, synthetic output generation,
-benchmark reporting and Windows PowerShell syntax (not a full install).
+benchmark reporting and Windows Python tests and retained helper-script syntax (not a full install).
 
 [Local labeled accuracy benchmark](docs/BENCHMARK.md) supports evaluation of
 precision, recall and source-rectangle provenance using synthetic or
@@ -201,8 +168,7 @@ is not an EZ-FAIR release dependency.
 
 **License:** no distribution license has yet been selected by the repository
 owner; a public repository is not itself permission to redistribute.
-Do not call this an approved redistributable installer until that decision
-and the release review are complete.
+Do not distribute a release until that decision and the release review are complete.
 
 ## Documentation
 

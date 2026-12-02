@@ -9,10 +9,12 @@ description = "Local, review-required first article inspection extraction and fo
 readme = "README.md"
 requires-python = ">=3.11"
 dependencies = [
-    "PyMuPDF==1.26.7",
+    "PyMuPDF==1.27.2.3",
     "openpyxl==3.1.5",
-    "Pillow==12.3.0",
+    "Pillow==13.0.0",
     "pytesseract==0.3.13",
+    "et_xmlfile==2.0.0",
+    "packaging==26.3",
 ]
 classifiers = [
     "Development Status :: 4 - Beta",
