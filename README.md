@@ -170,8 +170,7 @@ human checking. The benchmark does **not** validate balloon placement.
 Open issues include editable balloon placement, exclusions and roadmap work.
 Draft engineering parser PR #6 remains unmerged until behavior is verified on
 held-out drawings. Extraction-module consolidation and authenticated release
-approval are further development work. The [synthetic interactive demo,
-maintained separately in BEAN](https://danieloculus0-bot.github.io/BEAN/portfolio/ez-fair/)
+approval are further development work. The synthetic interactive demo maintained separately in BEAN
 is not an EZ-FAIR release dependency.
 
 **License:** no distribution license has yet been selected by the repository
